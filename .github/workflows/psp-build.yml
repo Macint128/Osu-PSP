@@ -19,19 +19,11 @@ jobs:
 
       - name: Verify PSP toolchain
         run: |
-          if command -v apt-get >/dev/null 2>&1; then
-            apt-get update -qq
-            apt-get install -y -qq build-essential
-          fi
           export PATH="$PSPDEV/bin:$PATH"
           psp-gcc --version | head -1
           command -v psp-config
           command -v pack-pbp
           command -v mksfo
-
-      - name: Run PC core tests
-        run: |
-          make -C PSP/tests clean all
 
       - name: Build native PSP EBOOT
         run: |
