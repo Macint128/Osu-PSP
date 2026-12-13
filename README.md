@@ -4,6 +4,15 @@
 
 # osu!
 
+## Community PSP native port
+
+This fork also contains a separate **community-made PSP-3000 native client** under
+[`PSP/`](PSP/). It is not an official osu!lazer build: the original C#/.NET
+desktop client remains in this repository, while the PSP client uses PSPSDK and
+native C code that can produce `EBOOT.PBP`.
+
+Build and release instructions are documented in [`PSP/README.md`](PSP/README.md).
+
 [![Build status](https://github.com/ppy/osu/actions/workflows/ci.yml/badge.svg?branch=master&event=push)](https://github.com/ppy/osu/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/release/ppy/osu.svg)](https://github.com/ppy/osu/releases/latest)
 [![CodeFactor](https://www.codefactor.io/repository/github/ppy/osu/badge)](https://www.codefactor.io/repository/github/ppy/osu)

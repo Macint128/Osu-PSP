@@ -1,0 +1,46 @@
+name: PSP Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    container:
+      image: pspdev/pspdev:v20261203
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and validate
+        shell: bash
+        run: |
+          export PATH="$PSPDEV/bin:$PATH"
+          make -C PSP/tests clean all
+          make -C PSP clean
+          make -C PSP
+          test -s PSP/EBOOT.PBP
+          test "$(stat -c '%s' PSP/EBOOT.PBP)" -ge 512
+          test "$(od -An -tx1 -N4 PSP/EBOOT.PBP | tr -d ' \n')" = "00504250"
+          sha256sum PSP/EBOOT.PBP > SHA256SUMS
+          printf 'Tag: %s\nCommit: %s\nTarget: PSP-3000 / ARK-4 6.61\n' \
+            "${GITHUB_REF_NAME}" "$(git rev-parse HEAD)" > psp-build-info.txt
+
+      - name: Create release and upload EBOOT.PBP
+        uses: softprops/action-gh-release@v2
+        with:
+          name: osu!lazer PSP ${{ github.ref_name }}
+          body: |
+            Community-made native PSP rhythm game client.
+            This release is not an official osu!lazer release.
+
+            - Target: PSP-3000 / ARK-4 6.61
+            - Commit: ${{ github.sha }}
+          files: |
+            PSP/EBOOT.PBP
+            SHA256SUMS
+            psp-build-info.txt

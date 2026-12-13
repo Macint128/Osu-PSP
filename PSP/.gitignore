@@ -1,0 +1,4 @@
+*.o
+*.elf
+PARAM.SFO
+tests/test_core

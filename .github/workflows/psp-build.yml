@@ -1,0 +1,56 @@
+name: PSP Native Build
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: pspdev/pspdev:v20261203
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify PSP toolchain
+        run: |
+          export PATH="$PSPDEV/bin:$PATH"
+          psp-gcc --version | head -1
+          command -v psp-config
+          command -v pack-pbp
+          command -v mksfo
+
+      - name: Run PC core tests
+        run: |
+          make -C PSP/tests clean all
+
+      - name: Build native PSP EBOOT
+        run: |
+          export PATH="$PSPDEV/bin:$PATH"
+          make -C PSP clean
+          make -C PSP
+
+      - name: Validate EBOOT.PBP
+        run: |
+          test -s PSP/EBOOT.PBP
+          test "$(stat -c '%s' PSP/EBOOT.PBP)" -ge 512
+          test "$(od -An -tx1 -N4 PSP/EBOOT.PBP | tr -d ' \n')" = "00504250"
+          stat -c 'EBOOT.PBP: %s bytes' PSP/EBOOT.PBP
+          sha256sum PSP/EBOOT.PBP > PSP/SHA256SUMS
+          git rev-parse HEAD > PSP/psp-build-info.txt
+          printf 'PSPDEV image: pspdev/pspdev:v20261203\n' >> PSP/psp-build-info.txt
+          printf 'Target: PSP-3000 / ARK-4 6.61\n' >> PSP/psp-build-info.txt
+
+      - name: Upload PSP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: osu-lazer-psp
+          path: |
+            PSP/EBOOT.PBP
+            PSP/SHA256SUMS
+            PSP/psp-build-info.txt
