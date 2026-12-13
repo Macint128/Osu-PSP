@@ -11,6 +11,10 @@ permissions:
 jobs:
   sentry_release:
     runs-on: ubuntu-latest
+    env:
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      SENTRY_ORG: ppy
+      SENTRY_PROJECT: osu-lazer
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -18,11 +22,8 @@ jobs:
           fetch-depth: 0
 
       - name: Create Sentry release
+        if: ${{ env.SENTRY_AUTH_TOKEN != '' }}
         uses: getsentry/action-release@v3
-        env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-          SENTRY_ORG: ppy
-          SENTRY_PROJECT: osu-lazer
         with:
           environment: production
           version: osu-lazer@${{ github.ref_name }}
